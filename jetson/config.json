@@ -1,0 +1,21 @@
+{
+  "ethernet": "udpin:0.0.0.0:14551",
+  "system_id": 1,
+  "companion_id": 191,
+  "tf_port": "/dev/ttyUSB1",
+  "laser_port": "/dev/ttyUSB0",
+  "laser_yaw_rad": 0.0,
+  "camera_pitch_deg": 10,
+  "camera_flu_m": [0,0,0],
+  "entry": [7,0],
+  "height_m": 1.1,
+  "speed_mps": 0.20,
+  "launch_battery_pct": 85,
+  "return_battery_pct": 35,
+  "guard_radius_m": null,
+  "margin_m": null,
+  "wall_thickness_m": 0.0,
+  "tf_pad_m": null,
+  "endurance_s": null,
+  "gcs_bind": "127.0.0.1"
+}

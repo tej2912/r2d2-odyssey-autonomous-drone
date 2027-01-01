@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>AirMouse • R2D2</title>
+<style>body{background:#101923;color:#eaf4ff;font:18px system-ui;margin:4vw}main{display:flex;gap:3vw;flex-wrap:wrap}canvas,img{width:42vw;min-width:340px}b{color:#58e1c3}#warn{color:#ffb85c}</style>
+<h2>R2D2 &nbsp; / &nbsp; AirMouse</h2><main><canvas width="680" height="720"></canvas>
+<section><b id="phase"></b><p id="info"></p><img src="/frame" alt="Camera unavailable"><p id="warn"></p><p id="tags"></p><pre id="rates"></pre><p id="health"></p></section></main>
+<script>
+const g=document.querySelector('canvas').getContext('2d'), el=id=>document.getElementById(id);
+const X=x=>50+42*x,Y=y=>630-42*y;
+function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(X(x),Y(y),r,0,7);g.fill()}
+async function refresh(){
+ try{
+ let s=await (await fetch('/state',{signal:AbortSignal.timeout(1200)})).json();
+ if(s.stale)throw Error();
+ const names=['poll','external','control','setpoint','pose','laser','floor','vision'];
+ el('rates').textContent='Stream        Hz    Age (ms)\n'+names.map(k=>k.padEnd(11)+String(s.hz?.[k]??'–').padStart(5)+String(s.age_ms?.[k]??'–').padStart(10)).join('\n');
+ el('health').textContent='Skipped control slots '+(s.skipped?.control??0)+' • Dropped records '+(s.log_dropped??0)+(s.log_error?' • Log error '+s.log_error:'');
+ el('phase').textContent=s.phase;el('info').textContent=(s.cells||[]).length+' cells   •   '+(s.battery??'–')+'%   •   '+(s.seconds||0)+' s';
+ g.clearRect(0,0,680,720);g.font='15px system-ui';g.fillStyle='#b6cada';g.strokeStyle='#344551';g.lineWidth=1;
+ for(let x=0;x<15;x++){g.fillText(x,X(x)-6,704);g.fillText(x,3,Y(x)+6);for(let y=0;y<15;y++)g.strokeRect(X(x)-21,Y(y)-21,42,42)}
+ for(let [x,y,e] of s.cells||[]){g.fillStyle='#175454';g.fillRect(X(x)-20,Y(y)-20,40,40);g.lineWidth=4;g.strokeStyle='#eef8ff';
+ for(let [d,a,b] of [['N',0,-1],['E',1,0],['S',0,1],['W',-1,0]])if(e[d]=='wall'){g.beginPath();g.moveTo(X(x)+21*(a+b),Y(y)+21*(b-a));g.lineTo(X(x)+21*(a-b),Y(y)+21*(b+a));g.stroke()}}
+ for(let t of s.tags||[])dot(...t,11,'#ffb85c');if(s.position)dot(...s.position,8,'#59d5ff');
+ el('tags').textContent='Detections   '+JSON.stringify(s.tags||[]);
+ el('phase').style.color='';
+ }catch{el('phase').textContent='STALE • Check telemetry';el('phase').style.color='#ffb85c'}setTimeout(refresh,200)
+}
+async function video(){
+ try{
+ let f=await fetch('/frame',{signal:AbortSignal.timeout(1000)});if(!f.ok)throw Error();
+ let img=document.querySelector('img'),old=img.src;img.src=URL.createObjectURL(await f.blob());URL.revokeObjectURL(old);el('warn').textContent='';
+ }catch{el('warn').textContent='STALE • Check camera'}setTimeout(video,100)
+}refresh();video()
+</script>

@@ -1,0 +1,21 @@
+# ArduCopter 4.7 SITL settings for the GPS-free AirMouse test. Simulation only.
+FRAME_CLASS 1
+FRAME_TYPE 1
+MOT_PWM_MIN 1100
+MOT_PWM_MAX 1900
+# No GPS: position and yaw come from external navigation, height from the barometer
+GPS1_TYPE 0
+SIM_GPS1_ENABLE 0
+AHRS_EKF_TYPE 3
+EK3_ENABLE 1
+EK2_ENABLE 0
+VISO_TYPE 3
+EK3_SRC1_POSXY 6
+EK3_SRC1_VELXY 0
+EK3_SRC1_POSZ 1
+EK3_SRC1_VELZ 0
+EK3_SRC1_YAW 6
+# All arming checks stay on
+ARMING_SKIPCHK 0
+# Climb slowly. At the default the camera view changes too fast for visual odometry
+WP_SPD_UP 0.3
